@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faeee7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>My OP Calendar</title>
+<body>
+<main>
+<header><div class="sprig" aria-hidden="true">❧</div><div class="brand">✧ &nbsp; יומן אישי &nbsp; ✧</div><h1 dir="ltr">My OP Calendar</h1><button id="connect">חיבור ל־Google Calendar</button></header>
+<p id="status" role="status">מצב דוגמה · השינויים נשמרים במכשיר</p>
+<nav aria-label="תצוגת יומן"><button data-view="day">יום</button><button data-view="week">שבוע</button><button data-view="month">חודש</button></nav>
+<section class="calendar">
+<div class="toolbar"><button id="prev" aria-label="לתקופה הקודמת">›</button><h2 id="range"></h2><button id="next" aria-label="לתקופה הבאה">‹</button><button id="today">היום</button></div>
+<div id="dates"></div>
+<h3 id="selected"></h3>
+<div id="events"></div>
+</section>
+<button id="add" aria-label="הוספת אירוע">+</button>
+</main>
+<dialog id="editor">
+<form id="event-form">
+<div class="sheet-title"><h2 id="editor-title"></h2><button type="button" id="close" aria-label="סגירה">×</button></div>
+<label>שם האירוע<input name="title" required maxlength="250"></label>
+<label><input name="allDay" type="checkbox"> כל היום</label>
+<div class="pair"><label>תאריך התחלה<input name="date" type="date" required></label><label>תאריך סיום<input name="endDate" type="date" required></label></div>
+<div class="pair" id="times"><label>התחלה<input name="start" type="time" required></label><label>סיום<input name="end" type="time" required></label></div>
+<label>מיקום<input name="location"></label>
+<label>תיאור<textarea name="description" rows="2"></textarea></label>
+<div class="pair"><label>צבע רקע<select name="color"><option value="rose">ורוד</option><option value="sage">מרווה</option><option value="peach">אפרסק</option><option value="lilac">לילך</option></select></label><label>גימור<select name="glitter"><option value="no">חלק</option><option value="yes">✦ נצנוץ</option></select></label></div>
+<div id="swatch" class="event">תצוגה מקדימה</div>
+<p id="form-status" role="alert"></p>
+<button class="primary" type="submit">שמירה</button>
+<a id="google-link" target="_blank" rel="noopener" hidden>פתיחה ב־Google Calendar ↗</a>
+<button type="button" id="delete" hidden>מחיקת אירוע</button>
+</form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
