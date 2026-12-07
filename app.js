@@ -110,6 +110,37 @@ function updatePreview() {
   controls.start.disabled = controls.end.disabled = allDay;
   $('swatch').className = style({color:controls.color.value,glitter:controls.glitter.value==='yes'});
 }
+const motionToggle = $('motion-toggle');
+function setMotion(enabled) {
+  document.documentElement.classList.toggle('motion-off', !enabled);
+  motionToggle.setAttribute('aria-pressed', String(enabled));
+  motionToggle.textContent = enabled ? '✦ נצנוץ בתנועה' : '✦ נצנוץ כבוי';
+  localStorage.setItem('garden-calendar-motion', JSON.stringify(enabled));
+}
+setMotion(readStorage('garden-calendar-motion', true));
+motionToggle.addEventListener('click', () => setMotion(motionToggle.getAttribute('aria-pressed') !== 'true'));
+function setDateTime(field, date) {
+  controls[field].value = date.toTimeString().slice(0, 5);
+  controls[field === 'start' ? 'date' : 'endDate'].value = key(date);
+}
+for (const button of document.querySelectorAll('[data-adjust]')) {
+  button.addEventListener('click', () => {
+    const field = button.dataset.adjust;
+    const dateField = field === 'start' ? 'date' : 'endDate';
+    if (!controls[dateField].value || !controls[field].value) return;
+    const date = new Date(controls[dateField].value + 'T' + controls[field].value);
+    date.setMinutes(date.getMinutes() + Number(button.dataset.minutes));
+    setDateTime(field, date);
+  });
+}
+for (const button of document.querySelectorAll('[data-duration]')) {
+  button.addEventListener('click', () => {
+    if (!controls.date.value || !controls.start.value) return;
+    const end = new Date(controls.date.value + 'T' + controls.start.value);
+    end.setMinutes(end.getMinutes() + Number(button.dataset.duration));
+    setDateTime('end', end);
+  });
+}
 form.addEventListener('input',updatePreview);
 controls.date.addEventListener('change',()=>{
   if (controls.endDate.value < controls.date.value) controls.endDate.value = controls.date.value;

@@ -11,6 +11,7 @@
 <body>
 <main>
 <header><div class="sprig" aria-hidden="true">❧</div><div class="brand">✧ &nbsp; יומן אישי &nbsp; ✧</div><h1 dir="ltr">My OP Calendar</h1><button id="connect">חיבור ל־Google Calendar</button></header>
+<div class="preferences"><button id="motion-toggle" type="button" aria-pressed="true">✦ נצנוץ בתנועה</button></div>
 <p id="status" role="status">מצב דוגמה · השינויים נשמרים במכשיר</p>
 <nav aria-label="תצוגת יומן"><button data-view="day">יום</button><button data-view="week">שבוע</button><button data-view="month">חודש</button></nav>
 <section class="calendar">
@@ -25,9 +26,13 @@
 <form id="event-form">
 <div class="sheet-title"><h2 id="editor-title"></h2><button type="button" id="close" aria-label="סגירה">×</button></div>
 <label>שם האירוע<input name="title" required maxlength="250"></label>
-<label><input name="allDay" type="checkbox"> כל היום</label>
+<label class="all-day"><span>אירוע של יום שלם</span><input name="allDay" type="checkbox" role="switch"></label>
 <div class="pair"><label>תאריך התחלה<input name="date" type="date" required></label><label>תאריך סיום<input name="endDate" type="date" required></label></div>
-<div class="pair" id="times"><label>התחלה<input name="start" type="time" required></label><label>סיום<input name="end" type="time" required></label></div>
+<section id="times" class="time-section" aria-label="שעות האירוע">
+<div class="section-heading"><span>שעת האירוע</span><small>אפשר לבחור שעה או לדייק ב־15 דקות</small></div>
+<div class="pair time-pair"><div class="time-field"><label for="start-time">התחלה</label><input id="start-time" name="start" type="time" required><div class="time-adjust"><button type="button" data-adjust="start" data-minutes="-15" aria-label="הקדמת שעת ההתחלה ב־15 דקות">− 15 דק׳</button><button type="button" data-adjust="start" data-minutes="15" aria-label="איחור שעת ההתחלה ב־15 דקות">+ 15 דק׳</button></div></div><div class="time-field"><label for="end-time">סיום</label><input id="end-time" name="end" type="time" required><div class="time-adjust"><button type="button" data-adjust="end" data-minutes="-15" aria-label="הקדמת שעת הסיום ב־15 דקות">− 15 דק׳</button><button type="button" data-adjust="end" data-minutes="15" aria-label="איחור שעת הסיום ב־15 דקות">+ 15 דק׳</button></div></div></div>
+<div class="duration"><span>משך מהיר</span><button type="button" data-duration="30">30 דק׳</button><button type="button" data-duration="60">שעה</button><button type="button" data-duration="90">שעה וחצי</button></div>
+</section>
 <label>מיקום<input name="location"></label>
 <label>תיאור<textarea name="description" rows="2"></textarea></label>
 <div class="pair"><label>צבע רקע<select name="color"><option value="rose">ורוד</option><option value="sage">מרווה</option><option value="peach">אפרסק</option><option value="lilac">לילך</option></select></label><label>גימור<select name="glitter"><option value="no">חלק</option><option value="yes">✦ נצנוץ</option></select></label></div>

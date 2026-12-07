@@ -32,3 +32,38 @@ label{display:block;font-size:.86rem}.pair label{flex:1;min-width:0}
 input:not([type=checkbox]),select,textarea{display:block;width:100%;min-height:44px;padding:7px;border:1px solid #d7c6b8;border-radius:10px;background:#fffaf5}
 form a,#delete{text-align:center;color:#784051} [hidden]{display:none!important}
 #form-status{margin:0;color:#913b47}
+/* A soft botanical calendar with comfortable touch targets. */
+body{background:radial-gradient(ellipse at 12% 0%,#f5d3db 0,transparent 40%),radial-gradient(ellipse at 100% 30%,#e5e8d7 0,transparent 42%),#fcf3ec}
+main{max-width:700px}
+header{padding:28px 0 6px}.brand{font-size:.76rem;letter-spacing:.12em;color:#9b766c}
+h1{font-family:Georgia,serif;letter-spacing:-.045em;color:#385343;font-size:clamp(2.25rem,8vw,3.3rem)}
+#connect{border:1px solid #c9d4c0;background:#f7faf1;color:#3b5941;border-radius:999px;font-size:.86rem}
+.preferences{text-align:center;margin-top:5px}.preferences button{background:transparent;color:#806e5e;font-size:.77rem;min-height:36px}
+#status{color:#776e63;font-size:.8rem}
+nav{border:1px solid #f0ded6;background:#fffaf6;box-shadow:0 5px 20px #8d64590d}
+nav button{border-radius:16px;font-weight:600}nav button[aria-pressed=true]{background:#778b69}
+.calendar{border-color:#efe3d8;box-shadow:0 18px 45px #85655919;padding:20px;background:#fffdf9}
+.toolbar button{background:#faf3eb}.toolbar h2{font-size:1.02rem}
+#dates button{border-radius:14px;background:transparent}#dates button[aria-pressed=true]{background:#778b69}
+#selected{margin:26px 2px 14px;font-size:1.1rem;color:#395140}
+#events{gap:12px}.event{position:relative;isolation:isolate;border:0;border-inline-start:5px solid var(--edge,#a15e70);min-height:68px;box-shadow:0 3px 12px #8f6b6210}.event strong,.event small{position:relative;z-index:1}.event strong{font-size:1rem}.event small{font-size:.82rem;color:#514c45}
+.glitter{background-image:none}
+.glitter::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,#fffef0 0 1.5px,transparent 2.8px),radial-gradient(circle,#ffffff 0 1px,transparent 2px),radial-gradient(circle,#c89e59a8 0 1px,transparent 2px);background-size:53px 37px,71px 53px,29px 31px;background-position:7px 5px,30px 17px,2px 13px;animation:twinkle 2.8s ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.35;filter:brightness(.9);background-position:7px 5px,30px 17px,2px 13px}50%{opacity:1;filter:brightness(1.3)}100%{opacity:.5;filter:brightness(1);background-position:12px 3px,26px 20px,5px 12px}}
+.motion-off .glitter::after{animation:none;opacity:.55}
+@media (prefers-reduced-motion:reduce){.glitter::after{animation:none;opacity:.55}}
+#add{background:#4d6952;box-shadow:0 8px 22px #354f4070}
+dialog{width:min(100%,540px);max-height:min(92dvh,900px);padding:0;border-radius:28px 28px 0 0;background:#fffbf6;box-shadow:0 -12px 60px #34231c30}
+dialog::backdrop{background:#24352d80;backdrop-filter:blur(3px)}
+form{gap:14px;padding:22px 22px calc(26px + env(safe-area-inset-bottom))}
+.sheet-title{position:sticky;top:-22px;z-index:2;background:#fffbf6;padding:4px 0 10px;border-bottom:1px solid #f0e6dd}.sheet-title h2{font-size:1.35rem}.sheet-title button{font-size:1.6rem;background:#f5eee7;border-radius:50%;width:44px;padding:0}
+form label{color:#546358;font-weight:600;font-size:.82rem}.pair{align-items:stretch}.pair label{min-width:0}
+input:not([type=checkbox]),select,textarea{margin-top:6px;border-color:#e7dcd2;border-radius:14px;background:#fff;font-size:16px;padding:11px 12px;min-height:48px}
+input:focus,textarea:focus,select:focus{outline:2px solid #9caf93;outline-offset:1px}
+input[type=date],input[type=time]{direction:ltr;text-align:center;min-width:0}
+.all-day{display:flex;align-items:center;justify-content:space-between;border-radius:16px;background:#f2f5ec;padding:12px 14px;min-height:50px}.all-day input{accent-color:#627d61;width:20px;height:20px}
+.time-section{background:#f6f7ef;border:1px solid #e9eddf;border-radius:20px;padding:14px;display:grid;gap:12px}.section-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-weight:700}.section-heading small{font-size:.72rem;font-weight:400;color:#7c897b}
+.time-field{flex:1;min-width:0}.time-field input{font-size:1.2rem;font-weight:650;color:#3f5b45}.time-adjust{display:flex;gap:4px;margin-top:6px}.time-adjust button{flex:1;min-width:0;min-height:38px;padding:5px 2px;font-size:.73rem;background:#e9eee1;color:#4d674d;border-radius:10px;white-space:nowrap}
+.duration{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.duration span{font-size:.75rem;color:#788476;margin-inline-end:3px}.duration button{min-height:34px;padding:5px 10px;font-size:.76rem;border:1px solid #d6e1d1;background:#fff;border-radius:999px;color:#496449}
+#swatch{min-height:48px;font-size:.82rem;color:#594d49}.primary{min-height:52px;background:#4c6951;font-weight:700;border-radius:16px;font-size:1rem}#delete{background:transparent}form a{padding:8px}
+@media(min-width:600px){dialog{margin:auto;border-radius:28px}}
