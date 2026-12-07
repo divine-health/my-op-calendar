@@ -84,3 +84,18 @@ input[type=date],input[type=time]{direction:ltr;text-align:center;min-width:0}
 @keyframes glitter-bright{0%{opacity:.25;filter:brightness(.95)}50%{opacity:1;filter:brightness(1.35)}100%{opacity:.4;filter:brightness(1)}}
 .motion-off .glitter::before,.motion-off .glitter::after{animation:none;opacity:.65}
 @media(prefers-reduced-motion:reduce){.glitter::before,.glitter::after{animation:none;opacity:.65}}
+
+/* Dense translucent flecks sit over each event color. */
+:root{--glitter-frame:var(--glitter-0,none)}
+:root[data-glitter-frame="1"]{--glitter-frame:var(--glitter-1)}
+:root[data-glitter-frame="2"]{--glitter-frame:var(--glitter-2)}
+:root[data-glitter-frame="3"]{--glitter-frame:var(--glitter-3)}
+:root[data-glitter-frame="4"]{--glitter-frame:var(--glitter-4)}
+:root[data-glitter-frame="5"]{--glitter-frame:var(--glitter-5)}
+:root[data-glitter-frame="6"]{--glitter-frame:var(--glitter-6)}
+:root[data-glitter-frame="7"]{--glitter-frame:var(--glitter-7)}
+:root[data-glitter-frame="8"]{--glitter-frame:var(--glitter-8)}
+:root[data-glitter-frame="9"]{--glitter-frame:var(--glitter-9)}
+.glitter::before{content:"";background-image:var(--glitter-frame);background-size:140px 140px;background-repeat:repeat;opacity:1;animation:none;filter:none;transform:none;translate:none}
+.glitter::after{content:none;animation:none}
+@media(prefers-reduced-motion:reduce){.glitter::before{animation:none;opacity:1}}

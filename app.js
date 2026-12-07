@@ -355,3 +355,44 @@ $('connect').onclick = async () => {
   finally { button.disabled = false; }
 };
 render();
+
+// Reuse the same fleck positions in every frame so individual grains twinkle.
+function initializeGlitter() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 140;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const flecks = Array.from({length: 1500}, () => ({
+    x: Math.random() * 140, y: Math.random() * 140,
+    size: Math.random() < 0.8 ? 1 : 2,
+    brightness: 0.25 + Math.random() * 0.75,
+    phase: Math.random() * Math.PI,
+    tint: Math.random() < 0.3 ? '255,229,196' : '255,255,250'
+  }));
+  const frames = Array.from({length: 10}, (_, frame) => {
+    context.clearRect(0, 0, 140, 140);
+    for (const fleck of flecks) {
+      const alpha = fleck.brightness * Math.pow(Math.abs(Math.sin(fleck.phase + frame * Math.PI / 10)), 3);
+      context.fillStyle = `rgba(${fleck.tint},${alpha})`;
+      context.fillRect(fleck.x, fleck.y, fleck.size, fleck.size);
+    }
+    return canvas.toDataURL();
+  });
+  const root = document.documentElement;
+  frames.forEach((frame, index) => root.style.setProperty('--glitter-' + index, `url("${frame}")`));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  let timer;
+  function updateAnimation() {
+    clearInterval(timer);
+    if (reducedMotion.matches || document.hidden) return;
+    timer = setInterval(() => {
+      frame = (frame + 1) % frames.length;
+      root.dataset.glitterFrame = String(frame);
+    }, 70);
+  }
+  reducedMotion.addEventListener('change', updateAnimation);
+  document.addEventListener('visibilitychange', updateAnimation);
+  updateAnimation();
+}
+initializeGlitter();
