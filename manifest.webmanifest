@@ -1,0 +1,1 @@
+{"name": "My OP Calendar", "short_name": "My OP Calendar", "lang": "he", "dir": "rtl", "start_url": "./", "display": "standalone", "background_color": "#faeee7", "theme_color": "#faeee7", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
