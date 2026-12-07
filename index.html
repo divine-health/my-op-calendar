@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <title>My OP Calendar</title>
 <body>
 <main>
@@ -30,7 +30,7 @@
 <div class="pair"><label>תאריך התחלה<input name="date" type="date" required></label><label>תאריך סיום<input name="endDate" type="date" required></label></div>
 <section id="times" class="time-section" aria-label="שעות האירוע">
 <div class="section-heading"><span>שעת האירוע</span><small>אפשר לבחור שעה או לדייק ב־15 דקות</small></div>
-<div class="pair time-pair"><div class="time-field"><label for="start-time">התחלה</label><input id="start-time" name="start" type="time" required><div class="time-adjust"><button type="button" data-adjust="start" data-minutes="-15" aria-label="הקדמת שעת ההתחלה ב־15 דקות">− 15 דק׳</button><button type="button" data-adjust="start" data-minutes="15" aria-label="איחור שעת ההתחלה ב־15 דקות">+ 15 דק׳</button></div></div><div class="time-field"><label for="end-time">סיום</label><input id="end-time" name="end" type="time" required><div class="time-adjust"><button type="button" data-adjust="end" data-minutes="-15" aria-label="הקדמת שעת הסיום ב־15 דקות">− 15 דק׳</button><button type="button" data-adjust="end" data-minutes="15" aria-label="איחור שעת הסיום ב־15 דקות">+ 15 דק׳</button></div></div></div>
+<div class="pair time-pair"><div class="time-field"><span class="time-label">התחלה</span><input type="hidden" name="start"><div class="time-entry" dir="ltr"><input id="start-hour" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" aria-label="שעת התחלה" required><span aria-hidden="true">:</span><input id="start-minute" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" aria-label="דקות התחלה" required></div><div class="time-adjust"><button type="button" data-adjust="start" data-minutes="-15" aria-label="הקדמת שעת ההתחלה ב־15 דקות">− 15 דק׳</button><button type="button" data-adjust="start" data-minutes="15" aria-label="איחור שעת ההתחלה ב־15 דקות">+ 15 דק׳</button></div></div><div class="time-field"><span class="time-label">סיום</span><input type="hidden" name="end"><div class="time-entry" dir="ltr"><input id="end-hour" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" aria-label="שעת סיום" required><span aria-hidden="true">:</span><input id="end-minute" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" aria-label="דקות סיום" required></div><div class="time-adjust"><button type="button" data-adjust="end" data-minutes="-15" aria-label="הקדמת שעת הסיום ב־15 דקות">− 15 דק׳</button><button type="button" data-adjust="end" data-minutes="15" aria-label="איחור שעת הסיום ב־15 דקות">+ 15 דק׳</button></div></div></div>
 <div class="duration"><span>משך מהיר</span><button type="button" data-duration="30">30 דק׳</button><button type="button" data-duration="60">שעה</button><button type="button" data-duration="90">שעה וחצי</button></div>
 </section>
 <label>מיקום<input name="location"></label>
@@ -43,6 +43,6 @@
 <button type="button" id="delete" hidden>מחיקת אירוע</button>
 </form>
 </dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

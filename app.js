@@ -108,6 +108,7 @@ function updatePreview() {
   const allDay = controls.allDay.checked;
   $('times').hidden = allDay;
   controls.start.disabled = controls.end.disabled = allDay;
+  for (const input of document.querySelectorAll('.time-entry input')) input.disabled = allDay;
   $('swatch').className = style({color:controls.color.value,glitter:controls.glitter.value==='yes'});
 }
 const motionToggle = $('motion-toggle');
@@ -119,8 +120,38 @@ function setMotion(enabled) {
 }
 setMotion(readStorage('garden-calendar-motion', true));
 motionToggle.addEventListener('click', () => setMotion(motionToggle.getAttribute('aria-pressed') !== 'true'));
+function showTimeParts(field) {
+  const value = controls[field].value || '';
+  const [hour = '', minute = ''] = value.split(':');
+  $(field + '-hour').value = hour;
+  $(field + '-minute').value = minute;
+}
+for (const field of ['start', 'end']) {
+  const hour = $(field + '-hour');
+  const minute = $(field + '-minute');
+  function syncTime() {
+    hour.value = hour.value.replace(/[^0-9]/g, '').slice(0, 2);
+    minute.value = minute.value.replace(/[^0-9]/g, '').slice(0, 2);
+    const validHour = /^\d{2}$/.test(hour.value) && Number(hour.value) <= 23;
+    const validMinute = /^\d{2}$/.test(minute.value) && Number(minute.value) <= 59;
+    hour.setCustomValidity(hour.value && !validHour ? 'יש להזין שעה בין 00 ל־23' : '');
+    minute.setCustomValidity(minute.value && !validMinute ? 'יש להזין דקות בין 00 ל־59' : '');
+    controls[field].value = validHour && validMinute ? hour.value + ':' + minute.value : '';
+  }
+  hour.addEventListener('input', () => {
+    syncTime();
+    if (hour.value.length === 2 && Number(hour.value) <= 23) {
+      minute.focus();
+      minute.select();
+    }
+  });
+  minute.addEventListener('input', syncTime);
+  for (const input of [hour, minute]) input.addEventListener('focus', () => input.select());
+}
 function setDateTime(field, date) {
   controls[field].value = date.toTimeString().slice(0, 5);
+  showTimeParts(field);
+  for (const part of ['hour', 'minute']) $(field + '-' + part).setCustomValidity('');
   controls[field === 'start' ? 'date' : 'endDate'].value = key(date);
 }
 for (const button of document.querySelectorAll('[data-adjust]')) {
@@ -150,7 +181,17 @@ function openEditor(event) {
   form.reset();
   const defaults = {title:'',date:selected,endDate:selected,start:'09:00',end:'10:00',location:'',description:'',color:'rose'};
   for (const [name,value] of Object.entries(defaults)) controls[name].value = event?.[name] ?? value;
+  for (const field of ['start', 'end']) {
+    showTimeParts(field);
+    for (const part of ['hour', 'minute']) $(field + '-' + part).setCustomValidity('');
+  }
   controls.allDay.checked = Boolean(event?.allDay);
+  if (controls.allDay.checked && !controls.start.value) {
+    controls.start.value = '09:00';
+    controls.end.value = '10:00';
+    showTimeParts('start');
+    showTimeParts('end');
+  }
   controls.glitter.value = event?.glitter ? 'yes':'no';
   $('editor-title').textContent = event ? 'עריכת אירוע' : 'אירוע חדש';
   $('form-status').textContent = '';

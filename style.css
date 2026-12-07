@@ -67,3 +67,12 @@ input[type=date],input[type=time]{direction:ltr;text-align:center;min-width:0}
 .duration{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.duration span{font-size:.75rem;color:#788476;margin-inline-end:3px}.duration button{min-height:34px;padding:5px 10px;font-size:.76rem;border:1px solid #d6e1d1;background:#fff;border-radius:999px;color:#496449}
 #swatch{min-height:48px;font-size:.82rem;color:#594d49}.primary{min-height:52px;background:#4c6951;font-weight:700;border-radius:16px;font-size:1rem}#delete{background:transparent}form a{padding:8px}
 @media(min-width:600px){dialog{margin:auto;border-radius:28px}}
+/* Separate fields keep hours on the left and make typing predictable on mobile. */
+.time-label{display:block;color:#546358;font-weight:600;font-size:.82rem}
+.time-entry{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;background:#fff;border:1px solid #e7dcd2;border-radius:14px;color:#3f5b45;font-size:1.2rem;font-weight:700}
+.time-entry input:not([type=checkbox]){width:2.4em;min-width:0;min-height:48px;text-align:center;padding:8px 1px;margin:0;border:0;background:transparent;font-size:1.2rem;font-weight:650}
+.glitter::before,.glitter::after{content:"✦     ✧       ✦       ✧";position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:space-around;white-space:pre;overflow:hidden;pointer-events:none;color:#fff;text-shadow:0 0 3px #fff,0 0 9px #f0bb5f;font-size:19px;background:none;animation:sparkle-dance 1.8s ease-in-out infinite alternate}
+.glitter::after{content:"✧       ✦       ✧      ✦";font-size:13px;animation-delay:-.9s;transform:translateY(14px)}
+@keyframes sparkle-dance{0%{opacity:.12;translate:0 -8px;filter:brightness(.9)}50%{opacity:1;filter:brightness(1.5)}100%{opacity:.2;translate:8px 7px;filter:brightness(1)}}
+.motion-off .glitter::before,.motion-off .glitter::after{animation:none;opacity:.5}
+@media(prefers-reduced-motion:reduce){.glitter::before,.glitter::after{animation:none;opacity:.5}}
