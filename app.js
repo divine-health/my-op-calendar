@@ -111,15 +111,6 @@ function updatePreview() {
   for (const input of document.querySelectorAll('.time-entry input')) input.disabled = allDay;
   $('swatch').className = style({color:controls.color.value,glitter:controls.glitter.value==='yes'});
 }
-const motionToggle = $('motion-toggle');
-function setMotion(enabled) {
-  document.documentElement.classList.toggle('motion-off', !enabled);
-  motionToggle.setAttribute('aria-pressed', String(enabled));
-  motionToggle.textContent = enabled ? '✦ נצנוץ בתנועה' : '✦ נצנוץ כבוי';
-  localStorage.setItem('garden-calendar-motion', JSON.stringify(enabled));
-}
-setMotion(readStorage('garden-calendar-motion', true));
-motionToggle.addEventListener('click', () => setMotion(motionToggle.getAttribute('aria-pressed') !== 'true'));
 function showTimeParts(field) {
   const value = controls[field].value || '';
   const [hour = '', minute = ''] = value.split(':');

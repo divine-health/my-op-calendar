@@ -76,3 +76,11 @@ input[type=date],input[type=time]{direction:ltr;text-align:center;min-width:0}
 @keyframes sparkle-dance{0%{opacity:.12;translate:0 -8px;filter:brightness(.9)}50%{opacity:1;filter:brightness(1.5)}100%{opacity:.2;translate:8px 7px;filter:brightness(1)}}
 .motion-off .glitter::before,.motion-off .glitter::after{animation:none;opacity:.5}
 @media(prefers-reduced-motion:reduce){.glitter::before,.glitter::after{animation:none;opacity:.5}}
+/* Fine glitter covers the whole event, with two independently shimmering layers. */
+.glitter::before,.glitter::after{content:"";display:block;inset:0;transform:none;translate:none;animation:none;filter:none;background-repeat:repeat;pointer-events:none}
+.glitter::before{background-image:radial-gradient(circle at 20% 25%,#fffef4 0 1px,transparent 1.8px),radial-gradient(circle at 75% 65%,#ffffffdb 0 1.1px,transparent 2px),radial-gradient(circle at 62% 18%,#b77c4c85 0 .65px,transparent 1.4px),radial-gradient(circle at 30% 78%,#fff8e1bd 0 .8px,transparent 1.6px);background-size:13px 17px,19px 13px,11px 12px,17px 19px;opacity:.75;animation:glitter-fine 2.3s ease-in-out infinite alternate}
+.glitter::after{background-image:radial-gradient(circle at 23% 35%,#fff 0 1.2px,transparent 2.5px),radial-gradient(circle at 70% 70%,#fffdf3 0 1.4px,transparent 2.8px),radial-gradient(circle at 80% 25%,#fff7db 0 .8px,transparent 1.8px),radial-gradient(circle at 43% 80%,#fff 0 .8px,transparent 1.6px);background-size:31px 29px,43px 37px,23px 19px,37px 31px;background-position:0 0,8px 12px,5px 4px,15px 7px;opacity:.7;animation:glitter-bright 1.7s ease-in-out infinite alternate}
+@keyframes glitter-fine{from{opacity:.4}to{opacity:.9}}
+@keyframes glitter-bright{0%{opacity:.25;filter:brightness(.95)}50%{opacity:1;filter:brightness(1.35)}100%{opacity:.4;filter:brightness(1)}}
+.motion-off .glitter::before,.motion-off .glitter::after{animation:none;opacity:.65}
+@media(prefers-reduced-motion:reduce){.glitter::before,.glitter::after{animation:none;opacity:.65}}
