@@ -19,6 +19,21 @@ let selected = key(new Date());
 let view = 'week';
 let active;
 let token;
+let tokenExpiresAt = 0;
+let connectedMode = false;
+const sessionKey = 'garden-calendar-session';
+try {
+  const session = JSON.parse(sessionStorage.getItem(sessionKey) || 'null');
+  if (session?.connected || session?.token) {
+    connectedMode = true;
+    if (session.token && session.expiresAt > Date.now() + 30000) {
+      token = session.token;
+      tokenExpiresAt = session.expiresAt;
+    } else {
+      sessionStorage.setItem(sessionKey, JSON.stringify({connected: true}));
+    }
+  }
+} catch { /* Storage may be unavailable in private browsing. */ }
 let calendarEvents = [];
 let loadVersion = 0;
 const demoKey = 'garden-calendar-demo';
@@ -32,7 +47,7 @@ const demo = [
   {id:'read', title:'זמן לעצמי · קריאה',start:'18:00',end:'19:00',color:'lilac',glitter:true},
 ].map(e=>({...e,date:selected,endDate:selected}));
 let demoEvents = readStorage(demoKey, demo);
-const entries = () => token ? calendarEvents : demoEvents;
+const entries = () => connectedMode ? calendarEvents : demoEvents;
 const onDate = (event, date) => event.date <= date && event.endDate >= date;
 function bounds() {
   const date = parse(selected);
@@ -78,6 +93,7 @@ function render() {
     title.textContent = event.title;
     const time = document.createElement('small');
     time.textContent = event.allDay ? 'כל היום' : event.start+'–'+event.end;
+    if (!event.allDay) time.dir = 'ltr';
     button.append(title,time);
     button.onclick = () => openEditor(event);
     $('events').append(button);
@@ -186,6 +202,7 @@ function openEditor(event) {
   controls.glitter.value = event?.glitter ? 'yes':'no';
   $('editor-title').textContent = event ? 'עריכת אירוע' : 'אירוע חדש';
   $('form-status').textContent = '';
+  $('reconnect-editor').hidden = true;
   $('delete').hidden = !event || event.readOnly;
   form.querySelector('[type=submit]').hidden = Boolean(event?.readOnly);
   const link = $('google-link');
@@ -194,7 +211,13 @@ function openEditor(event) {
   updatePreview();
   $('editor').showModal();
 }
-$('add').onclick = () => openEditor();
+$('add').onclick = () => {
+  if (connectedMode && (!token || Date.now() >= tokenExpiresAt)) {
+    $('status').textContent = 'החיבור פג. לחצי על חידוש החיבור כדי להמשיך.';
+    return;
+  }
+  openEditor();
+};
 $('close').onclick = () => $('editor').close();
 let saving = false;
 async function edit(operation) {
@@ -218,7 +241,7 @@ form.onsubmit = (e) => {
     return;
   }
   edit(async ()=>{
-    if (token) await saveGoogle(event);
+    if (connectedMode) await saveGoogle(event);
     else {
       const saved = {...event,id:active?.id ?? crypto.randomUUID()};
       demoEvents = [...demoEvents.filter(e=>e.id!==saved.id),saved];
@@ -231,7 +254,7 @@ form.onsubmit = (e) => {
 $('delete').onclick = () => {
   if (saving || !active || active.readOnly || !confirm('למחוק את האירוע?')) return;
   edit(async ()=>{
-    if (token) {
+    if (connectedMode) {
       await api(eventPath(active.id,active.calendarId),{method:'DELETE'});
       await refresh();
     } else {
@@ -244,12 +267,27 @@ $('delete').onclick = () => {
 function eventPath(id, calendarId='primary') {
   return '/calendars/'+encodeURIComponent(calendarId)+'/events'+(id ? '/'+encodeURIComponent(id):'');
 }
+function expireSession() {
+  token = null;
+  tokenExpiresAt = 0;
+  try { sessionStorage.setItem(sessionKey, JSON.stringify({connected: true})); } catch { /* Storage is optional. */ }
+  $('connect').textContent = 'חידוש החיבור ל־Google';
+  $('status').textContent = 'החיבור פג. לחצי על חידוש החיבור כדי להמשיך.';
+  if ($('editor').open) $('reconnect-editor').hidden = false;
+}
 async function api(path, options={}) {
+  if (!token || Date.now() >= tokenExpiresAt) {
+    expireSession();
+    throw new Error('החיבור פג. לחצי על חידוש החיבור ונסי שוב.');
+  }
   const response = await fetch('https://www.googleapis.com/calendar/v3'+path,{
     ...options,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...options.headers}
   });
-  if (!response.ok) throw new Error(response.status===401 ?
-    'החיבור פג. התחברי שוב ל־Google Calendar.' : 'פעולת היומן נכשלה ('+response.status+').');
+  if (response.status === 401) {
+    expireSession();
+    throw new Error('החיבור פג. לחצי על חידוש החיבור ונסי שוב.');
+  }
+  if (!response.ok) throw new Error('פעולת היומן נכשלה ('+response.status+').');
   return response.status===204 ? null : response.json();
 }
 async function pages(path, query) {
@@ -320,40 +358,66 @@ async function saveGoogle(event) {
   appearance[storageCalendar+'/'+saved.id] = {color:event.color,glitter:event.glitter};
   localStorage.setItem(appearanceKey,JSON.stringify(appearance));
 }
-$('connect').onclick = async () => {
-  const button = $('connect');
-  button.disabled = true;
-  try {
-    const {googleClientId} = await fetch('config.json').then(r=>r.json());
+let googleClient;
+let googleReady;
+function prepareGoogle() {
+  if (googleReady) return googleReady;
+  googleReady = (async () => {
+    const {googleClientId} = await fetch('config.json').then(r => {
+      if (!r.ok) throw new Error('לא ניתן לטעון את הגדרות החיבור.');
+      return r.json();
+    });
     if (!googleClientId) throw new Error('כדי להתחבר יש להגדיר מזהה OAuth של Google.');
     if (!window.google?.accounts?.oauth2) {
-      await new Promise((resolve,reject)=>{
+      await new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = 'https://accounts.google.com/gsi/client';
         script.onload = resolve;
-        script.onerror = ()=>reject(new Error('לא ניתן לטעון את ההתחברות ל־Google.'));
+        script.onerror = () => reject(new Error('לא ניתן לטעון את ההתחברות ל־Google.'));
         document.head.append(script);
       });
     }
-    const client = window.google.accounts.oauth2.initTokenClient({
-      client_id:googleClientId,
-      scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly',
-      callback:result=>{
+    googleClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: googleClientId,
+      scope: 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly',
+      callback: result => {
         if (!result.access_token) {
-          $('status').textContent = 'ההתחברות לא הושלמה.';
+          $('status').textContent = 'ההתחברות לא הושלמה. אפשר לנסות שוב.';
           return;
         }
         token = result.access_token;
-        button.textContent = 'חידוש החיבור ל־Google';
+        tokenExpiresAt = Date.now() + Number(result.expires_in || 3600) * 1000;
+        connectedMode = true;
+        try { sessionStorage.setItem(sessionKey, JSON.stringify({connected: true, token, expiresAt: tokenExpiresAt})); } catch { /* Continue in memory. */ }
+        $('connect').textContent = 'חידוש החיבור ל־Google';
+        $('reconnect-editor').hidden = true;
+        if ($('editor').open) $('form-status').textContent = 'החיבור חודש. אפשר להמשיך לשמור.';
         render();
         refresh();
       },
-      error_callback:()=>{$('status').textContent = 'חלון ההתחברות נסגר או נחסם.';}
+      error_callback: () => { $('status').textContent = 'חלון ההתחברות נסגר או נחסם. אפשר לנסות שוב.'; }
     });
-    client.requestAccessToken();
-  } catch(error) { $('status').textContent = error.message; }
-  finally { button.disabled = false; }
+  })().catch(error => { googleReady = null; throw error; });
+  return googleReady;
+}
+prepareGoogle().catch(() => {});
+$('connect').onclick = () => {
+  if (googleClient) {
+    googleClient.requestAccessToken({prompt: connectedMode ? '' : 'select_account'});
+    return;
+  }
+  $('status').textContent = 'מכינה את החיבור ל־Google…';
+  prepareGoogle().then(() => {
+    $('status').textContent = 'החיבור מוכן. לחצי שוב על הכפתור כדי להתחבר.';
+  }).catch(error => { $('status').textContent = error.message; });
 };
+$('reconnect-editor').onclick = () => $('connect').click();
+if (connectedMode) {
+  $('connect').textContent = 'חידוש החיבור ל־Google';
+  if (token) refresh();
+  else $('status').textContent = 'החיבור פג. לחצי על חידוש החיבור כדי להמשיך.';
+}
+
 render();
 
 // Reuse the same fleck positions in every frame so individual grains twinkle.

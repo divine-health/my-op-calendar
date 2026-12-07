@@ -99,3 +99,15 @@ input[type=date],input[type=time]{direction:ltr;text-align:center;min-width:0}
 .glitter::before{content:"";background-image:var(--glitter-frame);background-size:140px 140px;background-repeat:repeat;opacity:1;animation:none;filter:none;transform:none;translate:none}
 .glitter::after{content:none;animation:none}
 @media(prefers-reduced-motion:reduce){.glitter::before{animation:none;opacity:1}}
+/* Keep native date controls inside their columns on iOS. */
+.date-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.date-pair label{min-width:0;overflow:hidden}
+.date-pair input[type=date]{display:block;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:start;padding-inline:8px;font-size:16px}
+.date-pair input[type=date]::-webkit-date-and-time-value{text-align:center;min-width:0}
+.time-entry{direction:ltr;flex-direction:row;unicode-bidi:isolate}
+.time-entry input{direction:ltr;unicode-bidi:isolate}
+.event small[dir=ltr]{text-align:right;unicode-bidi:isolate}
+.save-bar{position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom));z-index:2;background:linear-gradient(0deg,#fffbf6 75%,#fffbf600);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-12px - env(safe-area-inset-bottom))}
+.save-bar .primary{width:100%;box-shadow:0 5px 15px #3b554233}
+@media(max-width:390px){form{padding-inline:16px}.date-pair{grid-template-columns:1fr}.date-pair label{display:flex;align-items:center;justify-content:space-between;gap:12px}.date-pair input[type=date]{width:62%;flex:0 1 62%;margin-top:0}.time-section{padding:12px}.time-adjust button{font-size:.7rem}}
+#reconnect-editor{border:1px solid #a7b99c;background:#f0f5eb;color:#385a3f;font-weight:700}
